@@ -29,11 +29,11 @@ setupAwsCredentials() {
 
     logInfoMessage "=== Setting up AWS credentials ==="
 
-    add_event "AWS_CREDENTIAL_SETUP" "STARTED" "AWS_CREDENTIAL_SETUP_STARTED" "Starting AWS credentials setup"
+    add_event "AWS_CREDENTIAL_SETUP" "Started" "AWS_CREDENTIAL_SETUP_STARTED" "Starting AWS credentials setup"
 
     if [ "${ASSUME_ROLE:-false}" == "true" ]; then
 
-        add_event "AWS_CREDENTIAL_SETUP" "STARTED" "AWS_ROLE_ASSUMPTION_STARTED" "Starting AWS IAM role assumption"
+        add_event "AWS_CREDENTIAL_SETUP" "Started" "AWS_ROLE_ASSUMPTION_STARTED" "Starting AWS IAM role assumption"
 
         if [ -z "${ACCOUNT_ID:-}" ] || [ -z "${ROLE_NAME:-}" ]; then
 
@@ -59,7 +59,7 @@ setupAwsCredentials() {
 
         logInfoMessage "ASSUME_ROLE is not set to 'true', using AWS profile"
 
-        add_event "AWS_CREDENTIAL_SETUP" "STARTED" "AWS_PROFILE_AUTHENTICATION_STARTED" "Starting AWS profile based authentication"
+        add_event "AWS_CREDENTIAL_SETUP" "Started" "AWS_PROFILE_AUTHENTICATION_STARTED" "Starting AWS profile based authentication"
 
         if [ -z "${AWS_PROFILE:-}" ]; then
 
@@ -106,7 +106,7 @@ setupAwsCredentials() {
         exit 1
     fi
 
-    add_event "AWS_AUTHENTICATION" "STARTED" "AWS_AUTHENTICATION_STARTED" "Validating AWS authentication using STS"
+    add_event "AWS_AUTHENTICATION" "Started" "AWS_AUTHENTICATION_STARTED" "Validating AWS authentication using STS"
 
     if ! AWS_IDENTITY=$(aws sts get-caller-identity 2>/tmp/aws_error.log); then
 
@@ -131,7 +131,7 @@ setupAwsCredentials() {
 
 if [[ "${ASSUME_ROLE:-false}" == "true" || -n "${AWS_PROFILE:-}" ]]; then
 
-    add_event "AWS_CREDENTIAL_SETUP_FUNCTION" "STARTED" "AWS_CREDENTIAL_SETUP_FUNCTION_STARTED" "AWS credentials setup function execution started"
+    add_event "AWS_CREDENTIAL_SETUP_FUNCTION" "Started" "AWS_CREDENTIAL_SETUP_FUNCTION_STARTED" "AWS credentials setup function execution started"
     if setupAwsCredentials; then
         add_event "AWS_CREDENTIAL_SETUP_FUNCTION" "Successful" "AWS_CREDENTIAL_SETUP_FUNCTION_COMPLETED" "AWS credentials setup function completed successfully"
 
@@ -143,11 +143,11 @@ if [[ "${ASSUME_ROLE:-false}" == "true" || -n "${AWS_PROFILE:-}" ]]; then
 else
 
     logInfoMessage "Neither ASSUME_ROLE=true nor AWS_PROFILE is set, skipping AWS credential setup"
-    add_event "AWS_CREDENTIAL_SETUP_FUNCTION" "SKIPPED" "AWS_CREDENTIAL_SETUP_SKIPPED" "AWS credential setup skipped because neither ASSUME_ROLE=true nor AWS_PROFILE is set"
+    add_event "AWS_CREDENTIAL_SETUP_FUNCTION" "Skipped" "AWS_CREDENTIAL_SETUP_SKIPPED" "AWS credential setup skipped because neither ASSUME_ROLE=true nor AWS_PROFILE is set"
 fi
 
 
-add_event "DEPLOY_ENV_VALIDATION" "STARTED" "DEPLOY_ENV_VALIDATION_STARTED" "Validating deployment environment file: ${DEPLOY_ENV_FILE}"
+add_event "DEPLOY_ENV_VALIDATION" "Started" "DEPLOY_ENV_VALIDATION_STARTED" "Validating deployment environment file: ${DEPLOY_ENV_FILE}"
 
 if [ ! -f "$DEPLOY_ENV_FILE" ]; then
 
@@ -169,7 +169,7 @@ add_event "DEPLOY_ENV_VALIDATION" "Successful" "DEPLOY_ENV_VALIDATED" "Deploymen
 
 markDeploymentMutated() {
 
-  add_event "DEPLOYMENT_MUTATION" "STARTED" "DEPLOYMENT_MUTATION_STARTED" "Marking deployment as mutated"
+  add_event "DEPLOYMENT_MUTATION" "Started" "DEPLOYMENT_MUTATION_STARTED" "Marking deployment as mutated"
 
   if ! printf '%s\n' "DEPLOY_MUTATED=true" > mutation.env; then
 
@@ -207,7 +207,7 @@ markDeploymentMutated() {
 
 deployecsServices() {
 
-  add_event "ECS_SERVICE_DEPLOYMENT" "STARTED" "ECS_SERVICE_DEPLOYMENT_STARTED" "ECS service deployment started"
+  add_event "ECS_SERVICE_DEPLOYMENT" "Started" "ECS_SERVICE_DEPLOYMENT_STARTED" "ECS service deployment started"
 
   if [ -z "${SERVICES:-}" ]; then
 
@@ -244,7 +244,7 @@ deployecsServices() {
 
 
     TASK_DEF_ARN="${!TASK_DEF_VAR}"
-    add_event "ECS_SERVICE_DEPLOYMENT" "STARTED" "SERVICE_DEPLOYMENT_STARTED" "Deployment started for service: ${SERVICE}"
+    add_event "ECS_SERVICE_DEPLOYMENT" "Started" "SERVICE_DEPLOYMENT_STARTED" "Deployment started for service: ${SERVICE}"
 
     logInfoMessage "=========================================="
     logInfoMessage "Deployment started: $SERVICE"
@@ -270,7 +270,7 @@ deployecsServices() {
     logInfoMessage "Task Definition   : ${TASK_DEF_ARN}"
     logInfoMessage "=========================================="
 
-    add_event "ECS_SERVICE_UPDATE" "STARTED" "ECS_SERVICE_UPDATE_STARTED" "Updating ECS service: ${SERVICE}"
+    add_event "ECS_SERVICE_UPDATE" "Started" "ECS_SERVICE_UPDATE_STARTED" "Updating ECS service: ${SERVICE}"
 
     if ! aws ecs update-service \
         --cluster "${ECS_CLUSTER}" \
@@ -300,14 +300,14 @@ deployecsServices() {
     else
 
         logWarningMessage "MUTATION is not set to 'true', skipping mutation marking"
-        add_event "DEPLOYMENT_MUTATION" "SKIPPED" "DEPLOYMENT_MUTATION_SKIPPED" "Mutation marking skipped because MUTATION is not true"
+        add_event "DEPLOYMENT_MUTATION" "Skipped" "DEPLOYMENT_MUTATION_SKIPPED" "Mutation marking skipped because MUTATION is not true"
     fi
 
     if [[ "${WAIT:-false}" == "true" ]]; then
 
         logInfoMessage "Waiting for service stability: ${SERVICE}"
 
-        add_event "ECS_SERVICE_STABILITY" "STARTED" "ECS_SERVICE_STABILITY_WAIT_STARTED" "Waiting for ECS service stability: ${SERVICE}"
+        add_event "ECS_SERVICE_STABILITY" "Started" "ECS_SERVICE_STABILITY_WAIT_STARTED" "Waiting for ECS service stability: ${SERVICE}"
 
 
         if ! aws ecs wait services-stable \
@@ -345,7 +345,7 @@ deployecsServices() {
     else
 
         logWarningMessage "WAIT is not set to 'true', skipping wait for service stability"
-        add_event "ECS_SERVICE_STABILITY" "SKIPPED" "ECS_SERVICE_STABILITY_WAIT_SKIPPED" "ECS service stability wait skipped because WAIT is not true for service: ${SERVICE}"
+        add_event "ECS_SERVICE_STABILITY" "Skipped" "ECS_SERVICE_STABILITY_WAIT_SKIPPED" "ECS service stability wait skipped because WAIT is not true for service: ${SERVICE}"
     fi
 
 
@@ -362,7 +362,7 @@ deployecsServices() {
 
 deploycronServices() {
 
-    add_event "SCHEDULER_DEPLOYMENT" "STARTED" "SCHEDULER_DEPLOYMENT_STARTED" "EventBridge scheduler deployment started"
+    add_event "SCHEDULER_DEPLOYMENT" "Started" "SCHEDULER_DEPLOYMENT_STARTED" "EventBridge scheduler deployment started"
 
 
     if [ -z "${SCHEDULER_RULES:-}" ]; then
@@ -428,7 +428,7 @@ deploycronServices() {
 
         UPDATED_TARGETS_FILE="updated-targets-${RULE}.json"
 
-        add_event "SCHEDULER_TARGET_UPDATE" "STARTED" "SCHEDULER_TARGET_UPDATE_STARTED" "Preparing updated EventBridge target for rule: ${RULE}"
+        add_event "SCHEDULER_TARGET_UPDATE" "Started" "SCHEDULER_TARGET_UPDATE_STARTED" "Preparing updated EventBridge target for rule: ${RULE}"
 
 
         if ! jq --arg cron_arn "${CRON_TASK_DEF_ARN}" '
@@ -458,7 +458,7 @@ deploycronServices() {
 
         add_event "SCHEDULER_TARGET_UPDATE" "Successful" "UPDATED_TARGET_FILE_GENERATED" "Updated EventBridge target file generated for rule: ${RULE}"
 
-        add_event "EVENTBRIDGE_TARGET_UPDATE" "STARTED" "EVENTBRIDGE_TARGET_UPDATE_STARTED" "Updating EventBridge targets for rule: ${RULE}"
+        add_event "EVENTBRIDGE_TARGET_UPDATE" "Started" "EVENTBRIDGE_TARGET_UPDATE_STARTED" "Updating EventBridge targets for rule: ${RULE}"
 
 
         if ! aws events put-targets \
@@ -510,7 +510,7 @@ if [[ "${SERVICE:-false}" == "true" || "${SCHEDULER:-false}" == "true" ]]; then
     else
 
         logInfoMessage "SERVICE is not set to 'true', skipping services"
-        add_event "ECS_SERVICE_DEPLOYMENT" "SKIPPED" "ECS_SERVICE_DEPLOYMENT_SKIPPED" "ECS service deployment skipped because SERVICE is not true"
+        add_event "ECS_SERVICE_DEPLOYMENT" "Skipped" "ECS_SERVICE_DEPLOYMENT_SKIPPED" "ECS service deployment skipped because SERVICE is not true"
     fi
 
 
@@ -529,7 +529,7 @@ if [[ "${SERVICE:-false}" == "true" || "${SCHEDULER:-false}" == "true" ]]; then
     else
 
         logInfoMessage "SCHEDULER is not set to 'true', skipping scheduler"
-        add_event "SCHEDULER_DEPLOYMENT" "SKIPPED" "SCHEDULER_DEPLOYMENT_SKIPPED" "Scheduler deployment skipped because SCHEDULER is not true"
+        add_event "SCHEDULER_DEPLOYMENT" "Skipped" "SCHEDULER_DEPLOYMENT_SKIPPED" "Scheduler deployment skipped because SCHEDULER is not true"
     fi
 else
 
